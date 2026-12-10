@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>wakulardia shop</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    /* Фиолетовая палитра */
+    --bg: #0b0614;
+    --card: rgba(35, 20, 55, 0.6); 
+    --card-border: rgba(180, 100, 255, 0.15);
+    --text: #f0eaff;
+    --muted: #a395b8;
+    
+    /* Яркие фиолетовые акценты */
+    --accent: #8b5cf6; 
+    --accent2: #d946ef; 
+    --tg: #2aabee;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+  body.locked { overflow: hidden; }
+
+  /* ===== ФОН ИЗ КАРТИНКИ ===== */
+  #bg-image {
+    position: fixed; inset: 0;
+    background: url('bg.png') center/cover no-repeat;
+    z-index: -2;
+  }
+  #bg-overlay {
+    position: fixed; inset: 0;
+    background: rgba(11, 6, 20, 0.85); /* Фиолетовое затемнение */
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  #snow {
+    position: fixed; inset: 0; z-index: 0;
+    pointer-events: none; overflow: hidden;
+  }
+  .flake {
+    position: absolute; top: -10px;
+    background: #fff; border-radius: 50%;
+    opacity: .8; filter: blur(.2px);
+    animation-name: fall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+  @keyframes fall {
+    0%   { transform: translateY(-10px) translateX(0); }
+    100% { transform: translateY(105vh) translateX(40px); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .flake { display: none; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+  }
+
+  .page {
+    position: relative; z-index: 1;
+    max-width: 1150px; margin: 0 auto; padding: 0 20px;
+  }
+
+  header {
+    position: sticky; top: 0; z-index: 20;
+    backdrop-filter: blur(14px);
+    background: rgba(11, 6, 20, 0.85);
+    border-bottom: 1px solid rgba(180, 100, 255, 0.15);
+  }
+  .nav {
+    max-width: 1150px; margin: 0 auto;
+    padding: 14px 20px;
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 14px;
+  }
+  .logo {
+    font-weight: 800; font-size: 19px;
+    letter-spacing: -0.5px;
+    display: flex; align-items: center; gap: 10px;
+    white-space: nowrap;
+  }
+  .logo .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    animation: glow 2.5s ease-in-out infinite;
+  }
+  @keyframes glow {
+    0%,100% { box-shadow: 0 0 10px var(--accent); }
+    50%     { box-shadow: 0 0 22px var(--accent2); }
+  }
+  .logo span { color: var(--accent2); }
+
+  nav { display: flex; align-items: center; gap: 8px; }
+
+  nav a.link {
+    color: var(--muted); text-decoration: none;
+    font-size: 15px; margin-left: 22px;
+    transition: color .25s; display: none;
+  }
+  nav a.link:hover { color: #fff; }
+  @media (min-width: 780px) { nav a.link { display: inline-block; } }
+
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 9px; padding: 12px 22px;
+    border-radius: 999px; font-weight: 600; font-size: 15px;
+    text-decoration: none; border: none; cursor: pointer;
+    transition: transform .25s, box-shadow .25s, background .25s;
+    white-space: nowrap; font-family: inherit;
+  }
+  .btn-primary {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff; box-shadow: 0 8px 26px rgba(139, 92, 246, 0.4);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(217, 70, 239, 0.6); }
+
+  .btn-tg {
+    background: var(--tg); color: #fff;
+    box-shadow: 0 8px 26px rgba(42,171,238,.35);
+  }
+  .btn-tg:hover { transform: translateY(-2px); box-shadow: 0 12px 36px rgba(42,171,238,.55); }
+
+  .btn-ghost {
+    background: rgba(180, 100, 255, 0.1); color: #fff;
+    border: 1px solid rgba(180, 100, 255, 0.2);
+  }
+  .btn-ghost:hover { background: rgba(180, 100, 255, 0.2); transform: translateY(-2px); }
+
+  .cart-btn {
+    position: relative;
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 11px 18px; border-radius: 999px;
+    background: rgba(180, 100, 255, 0.1);
+    border: 1px solid rgba(180, 100, 255, 0.2);
+    color: #fff; font-weight: 600; font-size: 15px;
+    cursor: pointer; font-family: inherit;
+    transition: background .25s, transform .25s;
+  }
+  .cart-btn:hover { background: rgba(180, 100, 255, 0.2); transform: translateY(-2px); }
+  .cart-badge {
+    position: absolute; top: -6px; right: -6px;
+    min-width: 20px; height: 20px; padding: 0 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff; font-size: 12px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    transform: scale(0); transition: transform .25s cubic-bezier(.34,1.56,.64,1);
+    box-shadow: 0 0 14px rgba(217, 70, 239, 0.8);
+  }
+  .cart-badge.show { transform: scale(1); }
+
+  .hero { padding: 80px 0 60px; text-align: center; }
+  .hero .kicker {
+    display: inline-block; font-size: 12px;
+    letter-spacing: 2.5px; text-transform: uppercase;
+    color: var(--accent2); font-weight: 700;
+    padding: 7px 16px; border: 1px solid rgba(217, 70, 239, 0.3);
+    border-radius: 999px; margin-bottom: 24px;
+    background: rgba(217, 70, 239, 0.1);
+  }
+  .hero h1 {
+    font-size: clamp(32px, 7vw, 64px);
+    line-height: 1.04; font-weight: 800;
+    letter-spacing: -1.5px; margin-bottom: 20px;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, #c4b5fd, #f0abfc, #e879f9);
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent;
+  }
+  .hero p {
+    color: #bfaed6; font-size: 17px;
+    max-width: 560px; margin: 0 auto 32px;
+  }
+  .hero-actions {
+    display: flex; gap: 14px;
+    justify-content: center; flex-wrap: wrap;
+  }
+
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .8s ease, transform .8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  section { padding: 40px 0; }
+  .section-head { margin-bottom: 32px; }
+  .section-head .tag {
+    color: var(--accent2); font-size: 12px;
+    font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; margin-bottom: 8px;
+  }
+  .section-head h2 {
+    font-size: clamp(26px, 4.5vw, 40px);
+    font-weight: 800; letter-spacing: -1px;
+  }
+  .section-head p { color: var(--muted); margin-top: 8px; font-size: 16px; }
+
+  .products {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+  }
+  .product {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 20px; overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: transform .35s ease, border-color .35s, box-shadow .35s;
+    backdrop-filter: blur(12px);
+  }
+  .product:hover {
+    transform: translateY(-6px);
+    border-color: rgba(217, 70, 239, 0.6);
+    box-shadow: 0 20px 50px rgba(139, 92, 246, 0.2);
+  }
+  .product .img {
+    aspect-ratio: 1 / 1;
+    background: rgba(20, 10, 35, 0.5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 64px;
+    position: relative; overflow: hidden;
+  }
+  .product .img::after {
+    content: ""; position: absolute; inset: 0;
+    background: linear-gradient(120deg, transparent 30%, rgba(217, 70, 239, 0.15) 50%, transparent 70%);
+    transform: translateX(-100%); transition: transform .7s ease;
+    pointer-events: none;
+  }
+  .product:hover .img::after { transform: translateX(100%); }
+
+  .product .body {
+    padding: 18px 18px 20px;
+    display: flex; flex-direction: column;
+    gap: 10px; flex: 1;
+  }
+  .product h3 { font-size: 17px; font-weight: 700; }
+  .product .desc { color: #b0a0c8; font-size: 14px; flex: 1; }
+  .product .price-row {
+    display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; margin-top: 4px;
+  }
+  .price { font-size: 20px; font-weight: 800; }
+  .price small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .product .btn { padding: 10px 18px; font-size: 14px; }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 18px;
+  }
+  .feature {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px; padding: 26px 22px;
+    transition: transform .3s, border-color .3s;
+    backdrop-filter: blur(12px);
+  }
+  .feature:hover { transform: translateY(-4px); border-color: rgba(217, 70, 239, 0.5); }
+  .feature .ico {
+    width: 44px; height: 44px; border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; background: rgba(217, 70, 239, 0.15); margin-bottom: 16px;
+  }
+  .feature h3 { font-size: 17px; margin-bottom: 8px; }
+  .feature p { color: #b0a0c8; font-size: 14.5px; }
+
+  .cta {
+    margin: 60px 0; text-align: center;
+    padding: 60px 28px; border-radius: 26px;
+    background: radial-gradient(circle at 50% 0%, rgba(217, 70, 239, 0.2), transparent 65%), var(--card);
+    border: 1px solid var(--card-border);
+    backdrop-filter: blur(12px);
+  }
+  .cta h2 {
+    font-size: clamp(26px, 4.5vw, 38px);
+    font-weight: 800; letter-spacing: -1px; margin-bottom: 14px;
+  }
+  .cta p { color: #b0a0c8; margin-bottom: 28px; font-size: 17px; }
+
+  footer {
+    border-top: 1px solid rgba(180, 100, 255, 0.15);
+    padding: 32px 0 46px; text-align: center;
+    color: #8a7aa0; font-size: 14px;
+  }
+  footer .f-links { margin-top: 10px; display: flex; gap: 22px; justify-content: center; flex-wrap: wrap; }
+  footer a { color: #a395b8; text-decoration: none; transition: color .25s; }
+  footer a:hover { color: #fff; }
+
+  .cart-overlay {
+    position: fixed; inset: 0; z-index: 40;
+    background: rgba(0,0,0,.7);
+    backdrop-filter: blur(3px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .35s ease;
+  }
+  .cart-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .cart-drawer {
+    position: fixed; top: 0; right: 0; bottom: 0; z-index: 41;
+    width: min(420px, 100%);
+    background: #120a1a; /* Темно-фиолетовый фон корзины */
+    border-left: 1px solid rgba(180, 100, 255, 0.2);
+    display: flex; flex-direction: column;
+    transform: translateX(105%);
+    transition: transform .4s cubic-bezier(.22,1,.36,1);
+    box-shadow: -20px 0 60px rgba(0,0,0,.6);
+  }
+  .cart-drawer.open { transform: translateX(0); }
+
+  .cart-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 22px;
+    border-bottom: 1px solid rgba(180, 100, 255, 0.15);
+  }
+  .cart-head h3 { font-size: 19px; font-weight: 800; }
+  .cart-close {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: rgba(180, 100, 255, 0.1); border: 1px solid rgba(180, 100, 255, 0.2);
+    color: #fff; font-size: 18px; cursor: pointer;
+    transition: background .25s, transform .25s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cart-close:hover { background: rgba(180, 100, 255, 0.2); transform: rotate(90deg); }
+
+  .cart-items {
+    flex: 1; overflow-y: auto;
+    padding: 16px 22px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .cart-items::-webkit-scrollbar { width: 6px; }
+  .cart-items::-webkit-scrollbar-thumb { background: rgba(180, 100, 255, 0.3); border-radius: 3px; }
+
+  .cart-empty {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px; color: var(--muted); text-align: center;
+    padding: 40px 20px;
+  }
+  .cart-empty .ico { font-size: 48px; opacity: .5; }
+
+  .cart-item {
+    display: grid;
+    grid-template-columns: 60px 1fr auto;
+    gap: 12px; align-items: center;
+    background: rgba(180, 100, 255, 0.05);
+    border: 1px solid rgba(180, 100, 255, 0.1);
+    border-radius: 14px; padding: 10px;
+    animation: slideIn .3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .cart-item .thumb {
+    width: 60px; height: 60px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    background: rgba(20, 10, 35, 0.8);
+  }
+  .cart-item .info { min-width: 0; }
+  .cart-item .info h4 {
+    font-size: 14px; font-weight: 700;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .cart-item .info .p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+
+  .qty {
+    display: inline-flex; align-items: center; gap: 2px;
+    background: rgba(180, 100, 255, 0.1);
+    border-radius: 999px; padding: 2px;
+    margin-top: 6px;
+  }
+  .qty button {
+    width: 24px; height: 24px; border-radius: 50%;
+    border: none; background: transparent; color: #fff;
+    font-size: 15px; cursor: pointer; line-height: 1;
+    transition: background .2s;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .qty button:hover { background: rgba(180, 100, 255, 0.25); }
+  .qty span { min-width: 22px; text-align: center; font-size: 14px; font-weight: 700; }
+
+  .cart-item .right { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+  .cart-item .sum { font-weight: 800; font-size: 15px; white-space: nowrap; }
+  .cart-item .remove {
+    background: none; border: none; color: #f472b6; /* Розово-фиолетовый */
+    cursor: pointer; font-size: 13px; padding: 2px 4px;
+    transition: opacity .2s;
+  }
+  .cart-item .remove:hover { opacity: .7; }
+
+  .cart-foot {
+    padding: 18px 22px 22px;
+    border-top: 1px solid rgba(180, 100, 255, 0.15);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .total-row {
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .total-row .label { color: var(--muted); font-size: 15px; }
+  .total-row .val { font-size: 24px; font-weight: 800; }
+  .cart-foot .btn { width: 100%; padding: 14px; font-size: 16px; }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%;
+    transform: translate(-50%, 120%);
+    z-index: 60;
+    background: #1a0f2e; color: #fff;
+    border: 1px solid rgba(180, 100, 255, 0.3);
+    padding: 13px 22px; border-radius: 999px;
+    font-size: 14px; font-weight: 600;
+    box-shadow: 0 16px 50px rgba(0,0,0,.6);
+    transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .4s;
+    opacity: 0; pointer-events: none;
+    display: flex; align-items: center; gap: 8px;
+    max-width: 90vw;
+  }
+  .toast.show { transform: translate(-50%, 0); opacity: 1; }
+
+  @media (max-width: 520px) {
+    .nav { padding: 12px 16px; }
+    .logo { font-size: 17px; }
+    .cart-btn { padding: 10px 14px; font-size: 14px; }
+    .btn-tg { padding: 10px 16px; font-size: 14px; }
+    .hero { padding: 60px 0 40px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ФОН -->
+<div id="bg-image"></div>
+<div id="bg-overlay"></div>
+
+<div id="snow"></div>
+
+<header>
+  <div class="nav">
+    <div class="logo"><span class="dot"></span>wakulardia <span>shop</span></div>
+    <nav>
+      <a class="link" href="#catalog">Каталог</a>
+      <a class="link" href="#why">О нас</a>
+      <a class="link" href="#contacts">Контакты</a>
+
+      <button class="cart-btn" id="openCart" aria-label="Открыть корзину">
+        🛒 <span>Корзина</span>
+        <span class="cart-badge" id="cartBadge">0</span>
+      </button>
+
+      <a class="btn btn-tg" href="https://t.me/Extraze" target="_blank" rel="noopener">✈ Telegram</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+
+  <section class="hero">
+    <div class="kicker">wakulardia shop</div>
+    <h1>Услуги, которые<br><span>нужны каждому</span></h1>
+    <p>Аватарки, КФГ, читы и видео на заказ. Быстро, качественно, с поддержкой в Telegram.</p>
+    <div class="hero-actions">
+      <a href="#catalog" class="btn btn-primary">Смотреть каталог</a>
+      <a href="https://t.me/Extraze" target="_blank" rel="noopener" class="btn btn-ghost">✈ Написать в Telegram</a>
+    </div>
+  </section>
+
+  <section id="catalog">
+    <div class="section-head reveal">
+      <div class="tag">Каталог</div>
+      <h2>Популярное</h2>
+      <p>То, что заказывают чаще всего.</p>
+    </div>
+    <div class="products" id="products"></div>
+  </section>
+
+  <section id="why">
+    <div class="section-head reveal">
+      <div class="tag">Почему мы</div>
+      <h2>Просто и по делу</h2>
+    </div>
+    <div class="features">
+      <div class="feature reveal">
+        <div class="ico">⚡</div>
+        <h3>Быстрое выполнение</h3>
+        <p>Большинство заказов — в течение 24 часов.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">💬</div>
+        <h3>Поддержка в Telegram</h3>
+        <p>Ответим на вопросы и поможем с выбором за пару минут.</p>
+      </div>
+      <div class="feature reveal">
+        <div class="ico">🛡</div>
+        <h3>Гарантия результата</h3>
+        <p>Доработаем бесплатно, если что-то не так.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="contacts">
+    <div class="cta reveal">
+      <h2>Остались вопросы?</h2>
+      <p>Напишите нам в Telegram — ответим быстро.</p>
+      <a href="https://t.me/Extraze" target="_blank" rel="noopener" class="btn btn-tg">✈ Открыть Telegram</a>
+    </div>
+  </section>
+
+  <footer>
+    <div>© wakulardia shop</div>
+    <div class="f-links">
+      <a href="https://t.me/Extraze" target="_blank" rel="noopener">Telegram</a>
+      <a href="#catalog">Каталог</a>
+      <a href="#why">О нас</a>
+    </div>
+  </footer>
+
+</div>
+
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-drawer" id="cartDrawer" aria-label="Корзина">
+  <div class="cart-head">
+    <h3>Корзина</h3>
+    <button class="cart-close" id="closeCart" aria-label="Закрыть">✕</button>
+  </div>
+
+  <div class="cart-items" id="cartItems"></div>
+
+  <div class="cart-foot">
+    <div class="total-row">
+      <span class="label">Итого</span>
+      <span class="val" id="cartTotal">0 ₽</span>
+    </div>
+    <button class="btn btn-primary" id="checkoutBtn">Оформить заказ</button>
+    <a class="btn btn-tg" href="https://t.me/Extraze" target="_blank" rel="noopener" style="width:100%">✈ Написать в Telegram</a>
+  </div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== ТОВАРЫ ===== */
+const PRODUCTS = [
+  {
+    id: 'p1',
+    emoji: '🎨',
+    name: 'Аватарка на заказ',
+    desc: 'Уникальный аватар по вашим пожеланиям — любой стиль, аниме, реализм, 3D.',
+    price: 25
+  },
+  {
+    id: 'p2',
+    emoji: '🎯',
+    name: 'КФГ на PUBG',
+    desc: 'Настройки чувствительности, прицела и графики для стабильной стрельбы.',
+    price: 125
+  },
+  {
+    id: 'p3',
+    emoji: '💻',
+    name: 'Cheat Radmir RP Rieltor',
+    desc: 'Приватный чит для Radmir RP — риелтор, стабильность и обход защиты.',
+    price: 800
+  },
+  {
+    id: 'p4',
+    emoji: '🎬',
+    name: 'Любое видео',
+    desc: 'Видео на заказ: монтаж, эффекты, музыка, титры — под ваш запрос.',
+    price: 200
+  },
+];
+
+const TELEGRAM = 'https://t.me/Extraze';
+const CURRENCY = '₽';
+
+let cart = {};
+try {
+  cart = JSON.parse(localStorage.getItem('wakulardia_cart') || '{}') || {};
+} catch (e) { cart = {}; }
+
+const fmt = n => n.toLocaleString('ru-RU') + ' ' + CURRENCY;
+
+const productsEl = document.getElementById('products');
+productsEl.innerHTML = PRODUCTS.map(p => `
+  <div class="product reveal">
+    <div class="img">${p.emoji}</div>
+    <div class="body">
+      <h3>${p.name}</h3>
+      <p class="desc">${p.desc}</p>
+      <div class="price-row">
+        <div class="price">${fmt(p.price)}</div>
+        <button class="btn btn-primary add-to-cart" data-id="${p.id}">В корзину</button>
+      </div>
+    </div>
+  </div>
+`).join('');
+
+const cartDrawer  = document.getElementById('cartDrawer');
+const cartOverlay = document.getElementById('cartOverlay');
+const cartItemsEl = document.getElementById('cartItems');
+const cartTotalEl = document.getElementById('cartTotal');
+const cartBadge   = document.getElementById('cartBadge');
+const toastEl     = document.getElementById('toast');
+
+function openCart() {
+  cartDrawer.classList.add('open');
+  cartOverlay.classList.add('open');
+  document.body.classList.add('locked');
+}
+function closeCart() {
+  cartDrawer.classList.remove('open');
+  cartOverlay.classList.remove('open');
+  document.body.classList.remove('locked');
+}
+document.getElementById('openCart').addEventListener('click', openCart);
+document.getElementById('closeCart').addEventListener('click', closeCart);
+cartOverlay.addEventListener('click', closeCart);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+
+let toastTimer;
+function showToast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+function save() {
+  localStorage.setItem('wakulardia_cart', JSON.stringify(cart));
+}
+function countItems() {
+  return Object.values(cart).reduce((s, q) => s + q, 0);
+}
+function totalSum() {
+  return Object.entries(cart).reduce((sum, [id, qty]) => {
+    const p = PRODUCTS.find(x => x.id === id);
+    return sum + (p ? p.price * qty : 0);
+  }, 0);
+}
+function addToCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  save(); render();
+  const p = PRODUCTS.find(x => x.id === id);
+  showToast(`✓ ${p.name} — в корзине`);
+}
+function changeQty(id, delta) {
+  const q = (cart[id] || 0) + delta;
+  if (q <= 0) delete cart[id];
+  else cart[id] = q;
+  save(); render();
+}
+function removeItem(id) {
+  delete cart[id];
+  save(); render();
+}
+
+function render() {
+  const items = Object.entries(cart);
+  const count = countItems();
+
+  if (count > 0) {
+    cartBadge.textContent = count > 99 ? '99+' : count;
+    cartBadge.classList.add('show');
+  } else {
+    cartBadge.classList.remove('show');
+  }
+
+  cartTotalEl.textContent = fmt(totalSum());
+
+  if (items.length === 0) {
+    cartItemsEl.innerHTML = `
+      <div class="cart-empty">
+        <div class="ico">🛒</div>
+        <div>Корзина пока пуста</div>
+        <div style="font-size:13px;opacity:.7">Добавьте услуги из каталога</div>
+      </div>`;
+    return;
+  }
+
+  cartItemsEl.innerHTML = items.map(([id, qty]) => {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (!p) return '';
+    return `
+      <div class="cart-item">
+        <div class="thumb">${p.emoji}</div>
+        <div class="info">
+          <h4>${p.name}</h4>
+          <div class="p">${fmt(p.price)}</div>
+          <div class="qty">
+            <button data-act="dec" data-id="${id}" aria-label="Меньше">−</button>
+            <span>${qty}</span>
+            <button data-act="inc" data-id="${id}" aria-label="Больше">+</button>
+          </div>
+        </div>
+        <div class="right">
+          <div class="sum">${fmt(p.price * qty)}</div>
+          <button class="remove" data-act="del" data-id="${id}">Удалить</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+document.addEventListener('click', e => {
+  const add = e.target.closest('.add-to-cart');
+  if (add) { addToCart(add.dataset.id); return; }
+  const actBtn = e.target.closest('[data-act]');
+  if (actBtn) {
+    const { act, id } = actBtn.dataset;
+    if (act === 'inc') changeQty(id, 1);
+    if (act === 'dec') changeQty(id, -1);
+    if (act === 'del') removeItem(id);
+  }
+});
+
+document.getElementById('checkoutBtn').addEventListener('click', () => {
+  if (countItems() === 0) {
+    showToast('Корзина пуста — добавьте услуги');
+    return;
+  }
+
+  const lines = ['Здравствуйте! Хочу оформить заказ:', ''];
+  Object.entries(cart).forEach(([id, qty]) => {
+    const p = PRODUCTS.find(x => x.id === id);
+    if (p) lines.push(`• ${p.name} × ${qty} = ${fmt(p.price * qty)}`);
+  });
+  lines.push('');
+  lines.push(`Итого: ${fmt(totalSum())}`);
+
+  const text = lines.join('\n');
+
+  const openChat = () => {
+    window.open(TELEGRAM, '_blank', 'noopener');
+    showToast('Заказ скопирован — вставьте в чат');
+  };
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(openChat).catch(openChat);
+  } else {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    openChat();
+  }
+});
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((e, i) => {
+    if (e.isIntersecting) {
+      e.target.style.transitionDelay = (i * 60) + 'ms';
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+(function makeSnow() {
+  const snow = document.getElementById('snow');
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const count = window.innerWidth < 600 ? 55 : 110;
+  for (let i = 0; i < count; i++) {
+    const f = document.createElement('div');
+    f.className = 'flake';
+    const size = Math.random() * 2.6 + 1;
+    f.style.width = size + 'px';
+    f.style.height = size + 'px';
+    f.style.left = Math.random() * 100 + 'vw';
+    f.style.opacity = (Math.random() * 0.5 + 0.3).toFixed(2);
+    f.style.animationDuration = (Math.random() * 10 + 8) + 's';
+    f.style.animationDelay = (Math.random() * -18) + 's';
+    snow.appendChild(f);
+  }
+})();
+
+render();
+</script>
+
+</body>
+</html>
